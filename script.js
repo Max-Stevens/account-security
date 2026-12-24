@@ -40,11 +40,16 @@
   const resultPanel = document.getElementById('generator-result');
   const tip = document.getElementById('generator-tip');
   const clear = document.getElementById('clear-generator');
-  if (!button || !output || !resultPanel || !tip || !clear) return;
+  const copy = document.getElementById('copy-generator');
+  const status = document.getElementById('generator-status');
+  const label = document.getElementById('generate-label');
+  if (!button || !output || !resultPanel || !tip || !clear || !copy || !status || !label) return;
   button.hidden = false;
   let words;
   button.addEventListener('click', async () => {
     output.textContent = '';
+    status.textContent = '';
+    copy.hidden = true;
     button.disabled = true;
     try {
       if (!window.isSecureContext || !window.crypto?.getRandomValues) throw new Error('Secure randomness is unavailable. Open this page over HTTPS or on localhost.');
@@ -67,9 +72,13 @@
       }
       output.textContent = result.join(' ');
       tip.hidden = false;
+      copy.hidden = false;
+      label.textContent = 'Generate another';
+      status.textContent = 'Passphrase generated.';
     } catch (error) {
       output.textContent = `${error.message || 'Generation failed.'} You can use the EFF physical dice instructions instead.`;
       tip.hidden = true;
+      status.textContent = 'Passphrase generation failed.';
     } finally {
       clear.hidden = false;
       resultPanel.classList.add('is-open');
@@ -78,8 +87,22 @@
   });
   clear.addEventListener('click', () => {
     output.textContent = '';
+    status.textContent = '';
     clear.hidden = true;
+    copy.hidden = true;
+    label.textContent = 'Generate passphrase';
     resultPanel.classList.remove('is-open');
     button.focus();
+  });
+  copy.addEventListener('click', async () => {
+    const passphrase = output.textContent;
+    if (!passphrase || copy.hidden) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(passphrase);
+      if (output.textContent === passphrase) status.textContent = 'Copied to clipboard.';
+    } catch (_) {
+      if (output.textContent === passphrase) status.textContent = 'Could not copy. Select the passphrase and copy it manually.';
+    }
   });
 })();

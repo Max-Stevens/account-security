@@ -37,7 +37,10 @@
   'use strict';
   const button = document.getElementById('generate');
   const output = document.getElementById('generator-output');
-  if (!button || !output) return;
+  const resultPanel = document.getElementById('generator-result');
+  const tip = document.getElementById('generator-tip');
+  const clear = document.getElementById('clear-generator');
+  if (!button || !output || !resultPanel || !tip || !clear) return;
   button.hidden = false;
   let words;
   button.addEventListener('click', async () => {
@@ -63,10 +66,20 @@
         if (random[0] < limit) result.push(words[random[0] % words.length]);
       }
       output.textContent = result.join(' ');
+      tip.hidden = false;
     } catch (error) {
       output.textContent = `${error.message || 'Generation failed.'} You can use the EFF physical dice instructions instead.`;
+      tip.hidden = true;
     } finally {
+      clear.hidden = false;
+      resultPanel.classList.add('is-open');
       button.disabled = false;
     }
+  });
+  clear.addEventListener('click', () => {
+    output.textContent = '';
+    clear.hidden = true;
+    resultPanel.classList.remove('is-open');
+    button.focus();
   });
 })();

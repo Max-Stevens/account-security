@@ -14,7 +14,7 @@ function load(initial, failRead = false, failWrite = false) {
     setItem: (_, value) => { if (failWrite) throw Error('blocked'); stored = value; },
     removeItem: () => { if (failWrite) throw Error('blocked'); stored = null; }
   };
-  vm.runInNewContext(script, { document: { getElementById: id => id === 'checklist-form' ? form : status }, localStorage });
+  vm.runInNewContext(script, { document: { getElementById: id => id === 'checklist-form' ? form : id === 'storage-status' ? status : null }, localStorage });
   return { boxes, status, handlers, stored: () => stored };
 }
 const app = load(JSON.stringify({ manager: true, master: false }));

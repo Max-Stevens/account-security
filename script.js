@@ -32,3 +32,41 @@
     }
   });
 })();
+
+(() => {
+  'use strict';
+  const button = document.getElementById('generate');
+  const output = document.getElementById('generator-output');
+  if (!button || !output) return;
+  button.hidden = false;
+  let words;
+  button.addEventListener('click', async () => {
+    output.textContent = '';
+    button.disabled = true;
+    try {
+      if (!window.isSecureContext || !window.crypto?.getRandomValues) throw new Error('Secure randomness is unavailable. Open this page over HTTPS or on localhost.');
+      if (!words) {
+        const response = await fetch('eff_large_wordlist.txt');
+        if (!response.ok) throw new Error('Could not load the word list.');
+        const lines = (await response.text()).trim().split(/\r?\n/);
+        words = lines.map(line => line.trim().split(/\s+/)[1]);
+        if (words.length !== 7776 || words.some(word => !/^[a-z]+(?:-[a-z]+)*$/.test(word)) || new Set(words).size !== 7776) {
+          words = undefined;
+          throw new Error('The word list could not be verified.');
+        }
+      }
+      const result = [];
+      const random = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / words.length) * words.length;
+      while (result.length < 6) {
+        window.crypto.getRandomValues(random);
+        if (random[0] < limit) result.push(words[random[0] % words.length]);
+      }
+      output.textContent = result.join(' ');
+    } catch (error) {
+      output.textContent = `${error.message || 'Generation failed.'} You can use the EFF physical dice instructions instead.`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();

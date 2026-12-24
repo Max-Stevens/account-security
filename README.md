@@ -1,10 +1,10 @@
 # The account security guide
 
-A static, dependency-free guide to password managers, master passwords and passkeys. It collects no credentials, uses no analytics or external runtime resources, and stores only checklist choices in browser local storage. External reference links are opened only when selected.
+A static, dependency-free guide to password managers, master passwords and passkeys. It collects no credentials, uses no analytics or external runtime resources, and stores only checklist choices in browser local storage. The generator uses the browser's secure random source and the bundled [EFF large word list](https://www.eff.org/dice), by Joseph Bonneau for the Electronic Frontier Foundation ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); unmodified); generated passphrases are not stored or transmitted. External reference links are opened only when selected.
 
 ## Preview
 
-Run `python -m http.server 8000` in this directory and visit <http://localhost:8000/>. The site also works without JavaScript; checklist selections then last only while the page remains open.
+Run `python -m http.server 8000` in this directory and visit <http://localhost:8000/>. The generator needs a secure context (HTTPS or localhost), JavaScript and the bundled word list. The checklist and guidance work without JavaScript; selections then last only while the page remains open. Run `node tests/checklist.cjs`, `node tests/generator.cjs`, and `python tests/links.py` for automated checks.
 
 ## Publish to GitHub Pages
 

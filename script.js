@@ -43,6 +43,7 @@
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'step-toggle';
+    toggle.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
     details.id = `step-details-${index + 1}`;
     toggle.setAttribute('aria-controls', details.id);
     head.appendChild(toggle);
@@ -50,7 +51,6 @@
     function update() {
       toggle.setAttribute('aria-expanded', String(details.open));
       toggle.setAttribute('aria-label', `${details.open ? 'Collapse' : 'Expand'} ${title.textContent}`);
-      toggle.textContent = details.open ? '⌃' : '⌄';
     }
     head.addEventListener('click', event => {
       if (event.target.closest('input')) return;

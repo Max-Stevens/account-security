@@ -53,7 +53,7 @@
       toggle.setAttribute('aria-label', `${details.open ? 'Collapse' : 'Expand'} ${title.textContent}`);
     }
     head.addEventListener('click', event => {
-      if (event.target.closest('input')) return;
+      if (event.target.closest('.checkbox-hit')) return;
       event.preventDefault();
       details.open = !details.open;
       update();

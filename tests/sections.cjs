@@ -31,7 +31,7 @@ assert.match(attrs['aria-label'], /^Collapse/);
 handlers.click(textClick);
 assert.equal(details.open, false);
 let checkboxPrevented = false;
-handlers.click({ target: { closest: () => ({}) }, preventDefault: () => { checkboxPrevented = true; } });
+handlers.click({ target: { closest: selector => { assert.equal(selector, '.checkbox-hit'); return {}; } }, preventDefault: () => { checkboxPrevented = true; } });
 assert.equal(checkboxPrevented, false);
 assert.equal(details.open, false);
 details.open = true;

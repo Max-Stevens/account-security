@@ -35,6 +35,36 @@
 
 (() => {
   'use strict';
+  document.querySelectorAll?.('.step').forEach((step, index) => {
+    const head = step.querySelector('.step-head');
+    const details = step.querySelector(':scope > details');
+    const title = head?.querySelector('strong');
+    if (!head || !details || !title) return;
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'step-toggle';
+    details.id = `step-details-${index + 1}`;
+    toggle.setAttribute('aria-controls', details.id);
+    head.appendChild(toggle);
+    step.classList.add('header-disclosure');
+    function update() {
+      toggle.setAttribute('aria-expanded', String(details.open));
+      toggle.setAttribute('aria-label', `${details.open ? 'Collapse' : 'Expand'} ${title.textContent}`);
+      toggle.textContent = details.open ? '⌃' : '⌄';
+    }
+    head.addEventListener('click', event => {
+      if (event.target.closest('input')) return;
+      event.preventDefault();
+      details.open = !details.open;
+      update();
+    });
+    details.addEventListener('toggle', update);
+    update();
+  });
+})();
+
+(() => {
+  'use strict';
   const button = document.getElementById('generate');
   const output = document.getElementById('generator-output');
   const resultPanel = document.getElementById('generator-result');

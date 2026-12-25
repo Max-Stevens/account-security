@@ -4,7 +4,7 @@ A static, dependency-free guide to password managers, master passwords and passk
 
 ## Preview
 
-Run `python -m http.server 8000` in this directory and visit <http://localhost:8000/>. The generator needs a secure context (HTTPS or localhost), JavaScript and the bundled word list. The checklist and guidance work without JavaScript; selections then last only while the page remains open. Run `node tests/checklist.cjs`, `node tests/generator.cjs`, and `python tests/links.py` for automated checks.
+Run `python -m http.server 8000` in this directory and visit <http://localhost:8000/>. The generator needs a secure context (HTTPS or localhost), JavaScript and the bundled word list. The checklist and guidance work without JavaScript; selections then last only while the page remains open. Run `node tests/checklist.cjs`, `node tests/generator.cjs`, `node tests/sections.cjs`, and `python tests/links.py` for automated checks.
 
 ## Publish to GitHub Pages
 

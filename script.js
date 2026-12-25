@@ -40,14 +40,13 @@
   const resultPanel = document.getElementById('generator-result');
   const clear = document.getElementById('clear-generator');
   const copy = document.getElementById('copy-generator');
-  const status = document.getElementById('generator-status');
   const label = document.getElementById('generate-label');
   const options = document.getElementById('generator-options');
   const capitals = document.getElementById('option-capitals');
   const digits = document.getElementById('option-digits');
   const useSeparator = document.getElementById('option-separator');
   const separator = document.getElementById('separator-symbol');
-  if (!button || !output || !resultPanel || !clear || !copy || !status || !label || !options || !capitals || !digits || !useSeparator || !separator) return;
+  if (!button || !output || !resultPanel || !clear || !copy || !label || !options || !capitals || !digits || !useSeparator || !separator) return;
   button.hidden = false;
   options.hidden = false;
   let words;
@@ -71,13 +70,13 @@
       return word;
     });
     output.textContent = formatted.join(useSeparator.checked ? separator.value : ' ');
-    status.textContent = 'Passphrase updated.';
+    copy.textContent = 'Copy';
   }
   button.addEventListener('click', async () => {
     const currentGeneration = ++generation;
     selectedWords = undefined;
     output.textContent = '';
-    status.textContent = '';
+    copy.textContent = 'Copy';
     copy.hidden = true;
     button.disabled = true;
     try {
@@ -97,11 +96,9 @@
       renderPassphrase();
       copy.hidden = false;
       label.textContent = 'Generate another';
-      status.textContent = 'Passphrase generated.';
     } catch (error) {
       if (currentGeneration !== generation) return;
       output.textContent = `${error.message || 'Generation failed.'} You can use the EFF physical dice instructions instead.`;
-      status.textContent = 'Passphrase generation failed.';
     } finally {
       if (currentGeneration === generation) {
         clear.hidden = false;
@@ -114,7 +111,7 @@
     generation++;
     selectedWords = undefined;
     output.textContent = '';
-    status.textContent = '';
+    copy.textContent = 'Copy';
     clear.hidden = true;
     copy.hidden = true;
     label.textContent = 'Generate passphrase';
@@ -129,7 +126,7 @@
     generation++;
     selectedWords = undefined;
     output.textContent = '';
-    status.textContent = '';
+    copy.textContent = 'Copy';
     clear.hidden = true;
     copy.hidden = true;
     label.textContent = 'Generate passphrase';
@@ -142,9 +139,9 @@
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(passphrase);
-      if (output.textContent === passphrase) status.textContent = 'Copied to clipboard.';
+      if (output.textContent === passphrase) copy.textContent = 'Copied';
     } catch (_) {
-      if (output.textContent === passphrase) status.textContent = 'Could not copy. Select the passphrase and copy it manually.';
+      if (output.textContent === passphrase) copy.textContent = 'Copy failed — select text';
     }
   });
 })();

@@ -19,7 +19,6 @@ async function run({ secure = true, wordlist = list, clipboardFails = false } = 
   const clear = { hidden: true, addEventListener: (_, fn) => { clearClick = fn; } };
   const copy = { hidden: true, addEventListener: (_, fn) => { copyClick = fn; } };
   const label = { textContent: 'Generate passphrase' };
-  const generatorStatus = { textContent: '' };
   const classes = new Set();
   const panel = { classList: { add: value => classes.add(value), remove: value => classes.delete(value) } };
   const options = { hidden: true, addEventListener: (_, fn) => { optionChange = fn; } };
@@ -31,14 +30,14 @@ async function run({ secure = true, wordlist = list, clipboardFails = false } = 
   const formHandlers = {};
   const form = { querySelectorAll: () => [], addEventListener: (event, fn) => { (formHandlers[event] ??= []).push(fn); } };
   const status = { textContent: '' };
-  const document = { getElementById: id => ({ 'checklist-form': form, 'storage-status': status, generate: button, 'generator-output': output, 'generator-result': panel, 'clear-generator': clear, 'copy-generator': copy, 'generator-status': generatorStatus, 'generate-label': label, 'generator-options': options, 'option-capitals': capitals, 'option-digits': digits, 'option-separator': useSeparator, 'separator-symbol': separator })[id] };
+  const document = { getElementById: id => ({ 'checklist-form': form, 'storage-status': status, generate: button, 'generator-output': output, 'generator-result': panel, 'clear-generator': clear, 'copy-generator': copy, 'generate-label': label, 'generator-options': options, 'option-capitals': capitals, 'option-digits': digits, 'option-separator': useSeparator, 'separator-symbol': separator })[id] };
   const window = { isSecureContext: secure, crypto: { getRandomValues: a => { a[0] = calls++ === 0 ? 0xffffffff : (queuedRandom.shift() ?? 0); return a; } } };
   const localStorage = { getItem: () => null };
   const fetch = async () => ({ ok: true, text: async () => wordlist });
   const navigator = { clipboard: { writeText: async value => { if (clipboardFails) throw Error('denied'); copied = value; } } };
   vm.runInNewContext(source, { document, window, navigator, localStorage, fetch, Uint32Array });
   await click();
-  return { output, calls, button, click, clear, clearClick, copy, copyClick, label, generatorStatus, classes, capitals, digits, useSeparator, separator, optionChange, queuedRandom, formHandlers, copied: () => copied, isFocused: () => focused };
+  return { output, calls, button, click, clear, clearClick, copy, copyClick, label, classes, capitals, digits, useSeparator, separator, optionChange, queuedRandom, formHandlers, copied: () => copied, isFocused: () => focused };
 }
 (async () => {
   const success = await run();
@@ -68,7 +67,7 @@ async function run({ secure = true, wordlist = list, clipboardFails = false } = 
   assert.equal(success.output.textContent.split('+').filter(word => /^0[A-Z]/.test(word)).length, 6);
   await success.copyClick();
   assert.equal(success.copied(), success.output.textContent);
-  assert.equal(success.generatorStatus.textContent, 'Copied to clipboard.');
+  assert.equal(success.copy.textContent, 'Copied');
   success.clearClick();
   assert.equal(success.output.textContent, '');
   assert.equal(success.classes.has('is-open'), false);
@@ -86,7 +85,7 @@ async function run({ secure = true, wordlist = list, clipboardFails = false } = 
   assert.equal(noCrypto.copy.hidden, true);
   const denied = await run({ clipboardFails: true });
   await denied.copyClick();
-  assert.match(denied.generatorStatus.textContent, /copy it manually/);
+  assert.match(denied.copy.textContent, /Copy failed/);
   assert.match((await run({ wordlist: 'invalid' })).output.textContent, /could not be verified/);
   console.log('Word list, secure generation, rejection sampling and failure handling passed.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

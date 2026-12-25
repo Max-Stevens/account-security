@@ -6,7 +6,7 @@ const key = 'account-security-checklist-v1';
 function load(initial, failRead = false, failWrite = false) {
   let stored = initial;
   const handlers = {};
-  const boxes = ['manager', 'master', 'mfa', 'recovery', 'passwords', 'passkeys'].map(name => ({ name, checked: false }));
+  const boxes = ['manager', 'master', 'mfa', 'recovery', 'import', 'passwords', 'passkeys'].map(name => ({ name, checked: false }));
   const status = { textContent: '' };
   const form = { querySelectorAll: () => boxes, addEventListener: (name, callback) => { handlers[name] = callback; } };
   const localStorage = {
@@ -17,11 +17,14 @@ function load(initial, failRead = false, failWrite = false) {
   vm.runInNewContext(script, { document: { getElementById: id => id === 'checklist-form' ? form : id === 'storage-status' ? status : null }, localStorage });
   return { boxes, status, handlers, stored: () => stored };
 }
-const app = load(JSON.stringify({ manager: true, master: false }));
+const app = load(JSON.stringify({ manager: true, master: false, passwords: true, passkeys: true }));
 assert.equal(app.boxes[0].checked, true);
+assert.equal(app.boxes[4].checked, false);
+assert.equal(app.boxes[5].checked, true);
+assert.equal(app.boxes[6].checked, true);
 app.boxes[1].checked = true;
 app.handlers.change();
-assert.deepEqual(JSON.parse(app.stored()), { manager: true, master: true, mfa: false, recovery: false, passwords: false, passkeys: false });
+assert.deepEqual(JSON.parse(app.stored()), { manager: true, master: true, mfa: false, recovery: false, import: false, passwords: true, passkeys: true });
 app.handlers.reset();
 assert.equal(app.stored(), null);
 const blockedRead = load(null, true);

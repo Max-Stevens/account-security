@@ -8,7 +8,7 @@ Run `python -m http.server 8000` in this directory and visit <http://localhost:8
 
 ## Publish to GitHub Pages
 
-With approval, create a public repository named `password-managers`, commit and push the site to `main`, and select **Settings → Pages → Deploy from a branch → main → /(root)**. The project URL is `https://USERNAME.github.io/password-managers/`. See [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site). Publishing makes the repository and site public.
+The public `account-security` repository deploys from **Settings → Pages → Deploy from a branch → main → /(root)**. Push changes to `main` to update the site at <https://max-stevens.github.io/account-security/>. See [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site).
 
 ## Optional custom domain
 

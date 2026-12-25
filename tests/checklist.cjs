@@ -8,7 +8,7 @@ function load(initial, failRead = false, failWrite = false) {
   const handlers = {};
   const boxes = ['manager', 'master', 'mfa', 'recovery', 'import', 'passwords', 'passkeys'].map(name => ({ name, checked: false }));
   const status = { textContent: '' };
-  const form = { querySelectorAll: () => boxes, addEventListener: (name, callback) => { handlers[name] = callback; } };
+  const form = { querySelectorAll: selector => { assert.equal(selector, '.step-head input[type="checkbox"]'); return boxes; }, addEventListener: (name, callback) => { handlers[name] = callback; } };
   const localStorage = {
     getItem: () => { if (failRead) throw Error('blocked'); return stored; },
     setItem: (_, value) => { if (failWrite) throw Error('blocked'); stored = value; },

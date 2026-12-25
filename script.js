@@ -2,7 +2,7 @@
   'use strict';
   const form = document.getElementById('checklist-form');
   const status = document.getElementById('storage-status');
-  const boxes = Array.from(form.querySelectorAll('input[type="checkbox"]'));
+  const boxes = Array.from(form.querySelectorAll('.step-head input[type="checkbox"]'));
   const key = 'account-security-checklist-v1';
   let storageAvailable = true;
   try {
@@ -38,15 +38,44 @@
   const button = document.getElementById('generate');
   const output = document.getElementById('generator-output');
   const resultPanel = document.getElementById('generator-result');
-  const tip = document.getElementById('generator-tip');
   const clear = document.getElementById('clear-generator');
   const copy = document.getElementById('copy-generator');
   const status = document.getElementById('generator-status');
   const label = document.getElementById('generate-label');
-  if (!button || !output || !resultPanel || !tip || !clear || !copy || !status || !label) return;
+  const options = document.getElementById('generator-options');
+  const capitals = document.getElementById('option-capitals');
+  const digits = document.getElementById('option-digits');
+  const useSeparator = document.getElementById('option-separator');
+  const separator = document.getElementById('separator-symbol');
+  if (!button || !output || !resultPanel || !clear || !copy || !status || !label || !options || !capitals || !digits || !useSeparator || !separator) return;
   button.hidden = false;
+  options.hidden = false;
   let words;
+  let selectedWords;
+  let generation = 0;
+  const random = new Uint32Array(1);
+  function randomBelow(n) {
+    const limit = Math.floor(0x100000000 / n) * n;
+    do { window.crypto.getRandomValues(random); } while (random[0] >= limit);
+    return random[0] % n;
+  }
+  function renderPassphrase() {
+    const capitalMask = capitals.checked ? randomBelow(63) + 1 : 0;
+    const digitMask = digits.checked ? randomBelow(63) + 1 : 0;
+    const formatted = selectedWords.map((word, index) => {
+      if (capitalMask & (1 << index)) word = word[0].toUpperCase() + word.slice(1);
+      if (digitMask & (1 << index)) {
+        const digit = String(randomBelow(10));
+        word = randomBelow(2) ? word + digit : digit + word;
+      }
+      return word;
+    });
+    output.textContent = formatted.join(useSeparator.checked ? separator.value : ' ');
+    status.textContent = 'Passphrase updated.';
+  }
   button.addEventListener('click', async () => {
+    const currentGeneration = ++generation;
+    selectedWords = undefined;
     output.textContent = '';
     status.textContent = '';
     copy.hidden = true;
@@ -63,29 +92,27 @@
           throw new Error('The word list could not be verified.');
         }
       }
-      const result = [];
-      const random = new Uint32Array(1);
-      const limit = Math.floor(0x100000000 / words.length) * words.length;
-      while (result.length < 6) {
-        window.crypto.getRandomValues(random);
-        if (random[0] < limit) result.push(words[random[0] % words.length]);
-      }
-      output.textContent = result.join(' ');
-      tip.hidden = false;
+      if (currentGeneration !== generation) return;
+      selectedWords = Array.from({ length: 6 }, () => words[randomBelow(words.length)]);
+      renderPassphrase();
       copy.hidden = false;
       label.textContent = 'Generate another';
       status.textContent = 'Passphrase generated.';
     } catch (error) {
+      if (currentGeneration !== generation) return;
       output.textContent = `${error.message || 'Generation failed.'} You can use the EFF physical dice instructions instead.`;
-      tip.hidden = true;
       status.textContent = 'Passphrase generation failed.';
     } finally {
-      clear.hidden = false;
-      resultPanel.classList.add('is-open');
+      if (currentGeneration === generation) {
+        clear.hidden = false;
+        resultPanel.classList.add('is-open');
+      }
       button.disabled = false;
     }
   });
   clear.addEventListener('click', () => {
+    generation++;
+    selectedWords = undefined;
     output.textContent = '';
     status.textContent = '';
     clear.hidden = true;
@@ -93,6 +120,21 @@
     label.textContent = 'Generate passphrase';
     resultPanel.classList.remove('is-open');
     button.focus();
+  });
+  options.addEventListener('change', () => {
+    separator.disabled = !useSeparator.checked;
+    if (selectedWords) renderPassphrase();
+  });
+  document.getElementById('checklist-form').addEventListener('reset', () => {
+    generation++;
+    selectedWords = undefined;
+    output.textContent = '';
+    status.textContent = '';
+    clear.hidden = true;
+    copy.hidden = true;
+    label.textContent = 'Generate passphrase';
+    separator.disabled = true;
+    resultPanel.classList.remove('is-open');
   });
   copy.addEventListener('click', async () => {
     const passphrase = output.textContent;

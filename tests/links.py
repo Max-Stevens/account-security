@@ -2,6 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
 
 
 class Page(HTMLParser):
@@ -20,7 +21,7 @@ class Page(HTMLParser):
 page = Page()
 page.feed(Path('index.html').read_text(encoding='utf-8'))
 missing = [link for link in page.links if link.startswith('#') and link[1:] not in page.ids]
-missing += [link for link in page.links if not link.startswith(('#', 'http')) and not Path(link).is_file()]
+missing += [link for link in page.links if not link.startswith(('#', 'http')) and not Path(urlsplit(link).path).is_file()]
 assert not missing, missing
 print('Internal anchors and assets passed.')
 

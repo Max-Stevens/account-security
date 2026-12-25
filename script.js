@@ -76,7 +76,8 @@
   const digits = document.getElementById('option-digits');
   const useSeparator = document.getElementById('option-separator');
   const separator = document.getElementById('separator-symbol');
-  if (!button || !output || !resultPanel || !clear || !copy || !label || !options || !capitals || !digits || !useSeparator || !separator) return;
+  const wordCount = document.getElementById('word-count');
+  if (!button || !output || !resultPanel || !clear || !copy || !label || !options || !capitals || !digits || !useSeparator || !separator || !wordCount) return;
   button.hidden = false;
   options.hidden = false;
   let words;
@@ -89,8 +90,9 @@
     return random[0] % n;
   }
   function renderPassphrase() {
-    const capitalMask = capitals.checked ? randomBelow(63) + 1 : 0;
-    const digitMask = digits.checked ? randomBelow(63) + 1 : 0;
+    const maskLimit = (1 << selectedWords.length) - 1;
+    const capitalMask = capitals.checked ? randomBelow(maskLimit) + 1 : 0;
+    const digitMask = digits.checked ? randomBelow(maskLimit) + 1 : 0;
     const formatted = selectedWords.map((word, index) => {
       if (capitalMask & (1 << index)) word = word[0].toUpperCase() + word.slice(1);
       if (digitMask & (1 << index)) {
@@ -122,7 +124,7 @@
         }
       }
       if (currentGeneration !== generation) return;
-      selectedWords = Array.from({ length: 6 }, () => words[randomBelow(words.length)]);
+      selectedWords = Array.from({ length: Number(wordCount.value) }, () => words[randomBelow(words.length)]);
       renderPassphrase();
       copy.hidden = false;
       label.textContent = 'Generate another';
@@ -150,7 +152,12 @@
   });
   options.addEventListener('change', () => {
     separator.disabled = !useSeparator.checked;
-    if (selectedWords) renderPassphrase();
+    if (selectedWords) {
+      const count = Number(wordCount.value);
+      while (selectedWords.length < count) selectedWords.push(words[randomBelow(words.length)]);
+      selectedWords.length = count;
+      renderPassphrase();
+    }
   });
   document.getElementById('checklist-form').addEventListener('reset', () => {
     generation++;

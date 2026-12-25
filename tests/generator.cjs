@@ -26,18 +26,19 @@ async function run({ secure = true, wordlist = list, clipboardFails = false } = 
   const digits = { checked: false };
   const useSeparator = { checked: false };
   const separator = { value: '-', disabled: true };
+  const wordCount = { value: '6' };
   const output = { textContent: '' };
   const formHandlers = {};
   const form = { querySelectorAll: () => [], addEventListener: (event, fn) => { (formHandlers[event] ??= []).push(fn); } };
   const status = { textContent: '' };
-  const document = { getElementById: id => ({ 'checklist-form': form, 'storage-status': status, generate: button, 'generator-output': output, 'generator-result': panel, 'clear-generator': clear, 'copy-generator': copy, 'generate-label': label, 'generator-options': options, 'option-capitals': capitals, 'option-digits': digits, 'option-separator': useSeparator, 'separator-symbol': separator })[id] };
+  const document = { getElementById: id => ({ 'checklist-form': form, 'storage-status': status, generate: button, 'generator-output': output, 'generator-result': panel, 'clear-generator': clear, 'copy-generator': copy, 'generate-label': label, 'generator-options': options, 'option-capitals': capitals, 'option-digits': digits, 'option-separator': useSeparator, 'separator-symbol': separator, 'word-count': wordCount })[id] };
   const window = { isSecureContext: secure, crypto: { getRandomValues: a => { a[0] = calls++ === 0 ? 0xffffffff : (queuedRandom.shift() ?? 0); return a; } } };
   const localStorage = { getItem: () => null };
   const fetch = async () => ({ ok: true, text: async () => wordlist });
   const navigator = { clipboard: { writeText: async value => { if (clipboardFails) throw Error('denied'); copied = value; } } };
   vm.runInNewContext(source, { document, window, navigator, localStorage, fetch, Uint32Array });
   await click();
-  return { output, calls, button, click, clear, clearClick, copy, copyClick, label, classes, capitals, digits, useSeparator, separator, optionChange, queuedRandom, formHandlers, copied: () => copied, isFocused: () => focused };
+  return { output, calls, button, click, clear, clearClick, copy, copyClick, label, classes, capitals, digits, useSeparator, separator, wordCount, optionChange, queuedRandom, formHandlers, copied: () => copied, isFocused: () => focused };
 }
 (async () => {
   const success = await run();
@@ -65,6 +66,14 @@ async function run({ secure = true, wordlist = list, clipboardFails = false } = 
   success.queuedRandom.push(62, 62, ...Array(12).fill(0));
   success.optionChange();
   assert.equal(success.output.textContent.split('+').filter(word => /^0[A-Z]/.test(word)).length, 6);
+  success.wordCount.value = '10';
+  success.queuedRandom.push(...Array(4).fill(0), 1022, 1022, ...Array(20).fill(0));
+  success.optionChange();
+  assert.equal(success.output.textContent.split('+').length, 10);
+  assert.equal(success.output.textContent.split('+').filter(word => /^0[A-Z]/.test(word)).length, 10);
+  success.wordCount.value = '7';
+  success.optionChange();
+  assert.equal(success.output.textContent.split('+').length, 7);
   await success.copyClick();
   assert.equal(success.copied(), success.output.textContent);
   assert.equal(success.copy.textContent, 'Copied');
@@ -75,7 +84,9 @@ async function run({ secure = true, wordlist = list, clipboardFails = false } = 
   assert.equal(success.copy.hidden, true);
   assert.equal(success.label.textContent, 'Generate passphrase');
   assert.equal(success.isFocused(), true);
+  success.wordCount.value = '10';
   await success.click();
+  assert.equal(success.output.textContent.split('+').length, 10);
   success.formHandlers.reset.forEach(fn => fn());
   assert.equal(success.output.textContent, '');
   assert.equal(success.classes.has('is-open'), false);
